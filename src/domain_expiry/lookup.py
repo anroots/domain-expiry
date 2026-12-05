@@ -150,8 +150,13 @@ def parse(domain: str, text: str) -> LookupResult:
     if not entry.get("domain_name"):
         return LookupResult(domain, Outcome.PARSE_ERROR, detail="WHOIS reply has no domain name")
 
-    statuses = normalize_statuses(entry.get("status"))
-    expiry = _earliest(entry.get("expiration_date"))
+    if tld == "ee":
+        fields = _ee_domain_fields(text)
+        statuses = normalize_statuses(fields.get("status"))
+        expiry = _ee_date(fields.get("expire"))
+    else:
+        statuses = normalize_statuses(entry.get("status"))
+        expiry = _earliest(entry.get("expiration_date"))
     if expiry is None and tld not in NO_EXPIRY_TLDS:
         return LookupResult(
             domain,
@@ -198,6 +203,40 @@ def _earliest(value: datetime | str | list | None) -> datetime | None:
     values = value if isinstance(value, list) else [value]
     dates = [v if v.tzinfo else v.replace(tzinfo=UTC) for v in values if isinstance(v, datetime)]
     # Registry and registrar dates can disagree; the earliest is the safe one to alert on.
+    return min(dates) if dates else None
+
+
+# The "Domain:" section of a whois.tld.ee reply, up to the first blank line.
+_EE_DOMAIN_BLOCK = re.compile(r"^Domain:[ \t]*\r?\n(.*?)(?:\r?\n[ \t]*\r?\n|\Z)", re.M | re.S)
+_EE_FIELD = re.compile(r"^\s*([a-z][a-z ]*?):[ \t]*(.*?)\s*$")
+
+
+def _ee_domain_fields(text: str) -> dict[str, list[str]]:
+    """The fields of a .ee reply's Domain section, each with all its values.
+
+    python-whois 0.9.6 matches .ee fields by their position after a single
+    'status:' line, so a Domain with several Statuses (e.g. expired and
+    serverHold) loses its Expiry and all Statuses but the first.
+    """
+    match = _EE_DOMAIN_BLOCK.search(text)
+    fields: dict[str, list[str]] = {}
+    if not match:
+        return fields
+    for line in match.group(1).splitlines():
+        if (m := _EE_FIELD.match(line)) and m.group(2):
+            fields.setdefault(m.group(1), []).append(m.group(2))
+    return fields
+
+
+def _ee_date(values: list[str] | None) -> datetime | None:
+    """A .ee 'expire:' value, which is a bare date such as 2030-02-05."""
+    dates = []
+    for value in values or []:
+        try:
+            parsed = datetime.fromisoformat(value)
+        except ValueError:
+            continue
+        dates.append(parsed if parsed.tzinfo else parsed.replace(tzinfo=UTC))
     return min(dates) if dates else None
 
 

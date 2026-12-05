@@ -1,0 +1,47 @@
+Search results may not be used for commercial, advertising, recompilation,
+repackaging, redistribution, reuse, obscuring or other similar activities.
+
+Estonia .ee Top Level Domain WHOIS server
+
+Domain:
+name:       sn.ee
+status:     expired
+status:     serverHold
+registered: 2010-07-04 07:21:53 +03:00
+changed:    2026-11-27 00:52:10 +02:00
+expire:     2026-11-12
+outzone:    2026-11-27
+delete:     2026-12-27
+
+Registrant:
+name:       Dragons
+org id:     14283255
+country:    EE
+email:      Not Disclosed - Visit www.internet.ee for webbased WHOIS
+phone:      Not Disclosed - Visit www.internet.ee for webbased WHOIS
+changed:    2026-11-27 00:52:10 +02:00
+
+Administrative contact:
+name:       Not Disclosed - Visit www.internet.ee for webbased WHOIS
+email:      Not Disclosed - Visit www.internet.ee for webbased WHOIS
+changed:    Not Disclosed - Visit www.internet.ee for webbased WHOIS
+
+Technical contact:
+name:       Not Disclosed - Visit www.internet.ee for webbased WHOIS
+email:      Not Disclosed - Visit www.internet.ee for webbased WHOIS
+changed:    Not Disclosed - Visit www.internet.ee for webbased WHOIS
+
+Registrar:
+name:       Zone Media OÜ
+url:        http://www.zone.ee
+phone:      +372 6886886
+changed:    2026-07-24 10:58:40 +03:00
+
+Name servers:
+nserver:   ns4.beeserver.ee
+nserver:   ns3.beeserver.ee
+changed:   2010-11-11 10:10:15 +02:00
+
+
+Estonia .ee Top Level Domain WHOIS server
+More information at http://internet.ee

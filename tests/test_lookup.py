@@ -43,6 +43,24 @@ def test_ee_registered(whois_text):
     assert r.statuses == {"ok"}
 
 
+def test_ee_with_several_statuses_keeps_expiry(whois_text):
+    # Regression: python-whois 0.9.6 drops the Expiry of a .ee Domain with more
+    # than one 'status:' line, which made sn.ee report no_expiry.
+    r = parse("sn.ee", whois_text("ee_held"))
+    assert r.outcome is Outcome.OK
+    assert r.registered
+    assert r.expiry == datetime(2026, 11, 12, tzinfo=UTC)
+    assert r.statuses == {"expired", "server_hold"}
+
+
+def test_ee_without_expire_value_is_no_expiry(whois_text):
+    text = whois_text("ee_held").replace("expire:     2026-11-12", "expire:     ")
+    r = parse("sn.ee", text)
+    assert r.outcome is Outcome.NO_EXPIRY
+    assert r.registered
+    assert r.statuses == {"expired", "server_hold"}
+
+
 def test_ee_not_found_despite_python_whois_missing_it(whois_text):
     # python-whois 0.9.6 only recognises a reply that is exactly "Domain not found".
     r = parse("this-domain-should-not-exist-7f3k2q9.ee", whois_text("ee_not_found"))
